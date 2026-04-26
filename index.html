@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Date Difference Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; }
+    .result-card { transition: all 0.3s; }
+    .result-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-950 to-zinc-900 text-white min-h-screen">
+  <div class="max-w-2xl mx-auto py-12 px-6">
+    <!-- Header -->
+    <div class="text-center mb-10">
+      <h1 class="text-5xl font-bold mb-2 flex items-center justify-center gap-3">
+        📅 Date Calculator
+      </h1>
+      <p class="text-xl text-slate-400">Calculate years, months & days between two dates</p>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 shadow-2xl">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Start Date -->
+        <div>
+          <label class="block text-sm font-medium text-slate-400 mb-2">Start Date</label>
+          <input type="date" id="startDate" 
+                 class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-lg focus:outline-none focus:border-blue-500 transition">
+        </div>
+
+        <!-- End Date -->
+        <div>
+          <label class="block text-sm font-medium text-slate-400 mb-2">End Date</label>
+          <input type="date" id="endDate" 
+                 class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-lg focus:outline-none focus:border-blue-500 transition">
+        </div>
+      </div>
+
+      <div class="flex gap-4 mt-8">
+        <button onclick="calculate()" 
+                class="flex-1 bg-blue-600 hover:bg-blue-700 transition py-4 rounded-2xl font-semibold text-lg flex items-center justify-center gap-2">
+          <i class="fas fa-calculator"></i>
+          Calculate Difference
+        </button>
+        <button onclick="clearForm()" 
+                class="px-8 bg-white/10 hover:bg-white/20 transition rounded-2xl font-medium">
+          Clear
+        </button>
+      </div>
+
+      <!-- Result -->
+      <div id="result" class="mt-8 hidden">
+        <div class="text-center text-emerald-400 text-sm font-medium mb-4">RESULT</div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="result-card bg-white/10 rounded-2xl p-6 text-center">
+            <div class="text-4xl mb-1">📅</div>
+            <div id="totalDays" class="text-4xl font-bold"></div>
+            <div class="text-slate-400 text-sm">Total Days</div>
+          </div>
+          <div class="result-card bg-white/10 rounded-2xl p-6 text-center">
+            <div class="text-4xl mb-1">🗓️</div>
+            <div id="years" class="text-4xl font-bold"></div>
+            <div class="text-slate-400 text-sm">Years</div>
+          </div>
+          <div class="result-card bg-white/10 rounded-2xl p-6 text-center">
+            <div class="text-4xl mb-1">📆</div>
+            <div id="months" class="text-4xl font-bold"></div>
+            <div class="text-slate-400 text-sm">Months</div>
+          </div>
+          <div class="result-card bg-white/10 rounded-2xl p-6 text-center">
+            <div class="text-4xl mb-1">📌</div>
+            <div id="days" class="text-4xl font-bold"></div>
+            <div class="text-slate-400 text-sm">Days</div>
+          </div>
+        </div>
+
+        <div id="summary" class="mt-6 text-center text-xl font-medium text-slate-300"></div>
+      </div>
+
+      <div id="error" class="hidden mt-6 text-center text-red-400 font-medium"></div>
+    </div>
+
+    <div class="text-center mt-8 text-slate-500 text-sm">
+      Made with ❤️ for GitHub • 
+      <a href="https://github.com/YOUR-USERNAME/date-difference-calculator" target="_blank" class="hover:text-white underline">
+        View on GitHub
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function calculate() {
+      const start = document.getElementById('startDate').value;
+      const end = document.getElementById('endDate').value;
+      const errorEl = document.getElementById('error');
+      const resultEl = document.getElementById('result');
+
+      errorEl.classList.add('hidden');
+      resultEl.classList.add('hidden');
+
+      if (!start || !end) {
+        errorEl.textContent = 'Please select both dates';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const startDate = new Date(start);
+      const endDate = new Date(end);
+
+      if (startDate > endDate) {
+        errorEl.textContent = 'End date must be after start date';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      // Total days
+      const diffMs = endDate - startDate;
+      const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+      // Years, Months, Days (calendar difference)
+      let years = endDate.getFullYear() - startDate.getFullYear();
+      let months = endDate.getMonth() - startDate.getMonth();
+      let days = endDate.getDate() - startDate.getDate();
+
+      if (days < 0) {
+        months--;
+        const lastMonthDays = new Date(endDate.getFullYear(), endDate.getMonth(), 0).getDate();
+        days += lastMonthDays;
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      // Display
+      document.getElementById('totalDays').textContent = totalDays;
+      document.getElementById('years').textContent = years;
+      document.getElementById('months').textContent = months;
+      document.getElementById('days').textContent = days;
+
+      const summary = `${years} year${years !== 1 ? 's' : ''}, ${months} month${months !== 1 ? 's' : ''} and ${days} day${days !== 1 ? 's' : ''}`;
+      document.getElementById('summary').innerHTML = `<span class="text-emerald-400">${summary}</span>`;
+
+      resultEl.classList.remove('hidden');
+    }
+
+    function clearForm() {
+      document.getElementById('startDate').value = '';
+      document.getElementById('endDate').value = '';
+      document.getElementById('result').classList.add('hidden');
+      document.getElementById('error').classList.add('hidden');
+    }
+
+    // Optional: Set default dates (1 year ago to today)
+    window.onload = () => {
+      const today = new Date();
+      document.getElementById('endDate').value = today.toISOString().split('T')[0];
+      
+      const oneYearAgo = new Date();
+      oneYearAgo.setFullYear(today.getFullYear() - 1);
+      document.getElementById('startDate').value = oneYearAgo.toISOString().split('T')[0];
+    };
+  </script>
+</body>
+</html>
